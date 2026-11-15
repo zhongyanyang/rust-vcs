@@ -87,15 +87,17 @@ impl CommitGraph {
         self.generations.get(commit_id).copied()
     }
 
+    /// 判断自身或祖先关系；None 表示仅凭提交图无法确定，需要遍历历史。
     pub fn fast_ancestor_check(&self, ancestor: &str, descendant: &str) -> Option<bool> {
+        // 自身关系不依赖代数是否已缓存，与历史遍历的可达性定义保持一致。
+        if ancestor == descendant {
+            return Some(true);
+        }
+
         let gen_a = self.generation(ancestor)?;
         let gen_d = self.generation(descendant)?;
 
         if gen_a > gen_d {
-            return Some(false);
-        }
-
-        if gen_a == gen_d && ancestor == descendant {
             return Some(false);
         }
 
@@ -105,5 +107,38 @@ impl CommitGraph {
     /// 已索引的提交数。
     pub fn len(&self) -> usize {
         self.generations.len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fast_ancestor_check_includes_self_and_preserves_unknown_results() {
+        let graph = CommitGraph {
+            generations: BTreeMap::from([
+                ("base".to_string(), 1),
+                ("left".to_string(), 2),
+                ("right".to_string(), 2),
+                ("tip".to_string(), 3),
+            ]),
+        };
+        for (ancestor, descendant, expected) in [
+            ("base", "base", Some(true)),
+            ("tip", "tip", Some(true)),
+            ("uncached", "uncached", Some(true)),
+            ("tip", "base", Some(false)),
+            ("base", "tip", None),
+            ("left", "right", None),
+            ("base", "uncached", None),
+            ("uncached", "base", None),
+        ] {
+            assert_eq!(
+                graph.fast_ancestor_check(ancestor, descendant),
+                expected,
+                "{ancestor} -> {descendant}"
+            );
+        }
     }
 }

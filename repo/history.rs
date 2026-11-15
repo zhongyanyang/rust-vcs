@@ -7,6 +7,22 @@ impl Repo {
     pub fn commit(&self, message: &str) -> Result<()> {
         crate::debug_log!("commit start message={}", message);
         let index = self.read_index()?;
+        let merge_state = self.read_merge_state()?;
+        let parent = self.head_commit_id()?;
+        if let Some(state) = &merge_state {
+            if parent.as_deref() != Some(state.ours.as_str()) {
+                bail!("HEAD changed since the merge started; use reset --hard to abandon the merge");
+            }
+            self.read_commit(&state.theirs).context("merge parent is unavailable")?;
+            // add 或 rm 表示用户确认了该冲突的解决结果；不靠扫描标记猜测是否解决。
+            for path in &state.conflicts {
+                if !index.entries.contains_key(path) && !index.removed.contains(path) {
+                    bail!("unresolved merge conflict: {}; resolve it and use add or rm first", path);
+                }
+            }
+        } else if !self.read_merge_conflicts()?.is_empty() {
+            bail!("legacy merge has no saved parents; use reset --hard and merge again");
+        }
         if index.entries.is_empty() && index.removed.is_empty() {
             bail!("nothing to commit (index is empty)")
         }
@@ -14,7 +30,11 @@ impl Repo {
         // 读取旧快照得到内存中的独立数据，修改 tree 不会改写旧提交。
         // 暂存区只记录变更，因此从旧快照出发，才能保留未修改文件。
         // 先应用删除，再应用新增/修改。
-        let mut tree = self.head_tree()?;
+        // 合并时从当次结果快照出发，保留另一分支自动合入的新增、修改与删除。
+        let mut tree = match &merge_state {
+            Some(state) => state.tree.clone(),
+            None => self.head_tree()?,
+        };
         for p in &index.removed {
             tree.remove(p);
         }
@@ -22,14 +42,16 @@ impl Repo {
             tree.insert(p, oid);
         }
 
-        let parent = self.head_commit_id()?;
+        let mut parents: Vec<String> = parent.into_iter().collect();
+        if let Some(state) = merge_state {
+            parents.push(state.theirs);
+        }
         let author = std::env::var("USER").unwrap_or_else(|_| "unknown".to_string());
         let timestamp = now_unix() as i64;
         let commit = Commit {
             tree,
-            // Option 转成迭代器后有 0 或 1 个元素：首次提交为 []，普通提交为 [父提交 ID]。
-            // 这里只记录直接父提交，不复制其祖先列表；合并提交由合并流程另行创建。
-            parents: parent.clone().into_iter().collect(),
+            // 首次提交为 []，普通提交为 [HEAD]，冲突解决提交为 [原 HEAD, 被合并提交]。
+            parents,
             // 兼容旧格式的单父提交字段；新提交统一使用上面的 parents。
             parent: None,
             message: message.to_string(),
@@ -42,7 +64,7 @@ impl Repo {
         let id = self.write_object_with_temp(&raw, crate::util::BlobTemperature::Hot)?;
         self.update_head_to_commit(&id)?;
         self.write_index(&Index::default())?;
-        self.clear_merge_conflicts()?;
+        self.clear_merge_state()?;
         crate::debug_log!("commit done id={}", id);
         println!("[{}] {}", short_id(&id), message);
         Ok(())
@@ -77,7 +99,7 @@ impl Repo {
         self.restore_tree(&current, &target.tree)?;
         self.update_head_to_commit(commit)?;
         self.write_index(&Index::default())?;
-        self.clear_merge_conflicts()?;
+        self.clear_merge_state()?;
         println!("HEAD is now at {}", short_id(commit));
         Ok(())
     }

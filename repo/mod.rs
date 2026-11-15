@@ -13,7 +13,7 @@ use serde::Serialize;
 use similar::TextDiff;
 use walkdir::WalkDir;
 
-use crate::model::{Commit, DeltaBlob, Index, StatusCache, StatusCacheEntry};
+use crate::model::{Commit, DeltaBlob, Index, MergeState, StatusCache, StatusCacheEntry};
 use crate::util::{
     apply_delta, build_delta, compress_bytes,
     decode_delta_blob, encode_delta_blob, hex_sha256, hex_sha256_file, now_unix,

@@ -1,5 +1,6 @@
 use super::*;
 use super::commit_graph::CommitGraph;
+use similar::{DiffTag, TextDiff};
 
 impl Repo {
     /// 管理分支：传入 delete 时删除分支，否则传入 name 时创建分支，均未传入时列出分支。
@@ -78,7 +79,7 @@ impl Repo {
             )?;
             // 清理上一次工作状态留下的暂存记录和冲突标记。
             self.write_index(&Index::default())?;
-            self.clear_merge_conflicts()?;
+            self.clear_merge_state()?;
             println!("switched to branch {}", target);
             return Ok(());
         }
@@ -95,7 +96,7 @@ impl Repo {
         )?;
         // 与切换分支一样，清空暂存区和合并冲突状态。
         self.write_index(&Index::default())?;
-        self.clear_merge_conflicts()?;
+        self.clear_merge_state()?;
         println!("HEAD detached at {}", short_id(&commit_id));
         Ok(())
     }
@@ -104,13 +105,16 @@ impl Repo {
     /// 把另一个分支的内容合并到当前分支，另一个分支保留，不会被删除
     pub fn merge_fast_forward_only(&self, branch: &str) -> Result<()> {
         crate::debug_log!("merge start branch={}", branch);
+        if self.read_merge_state()?.is_some() || !self.read_merge_conflicts()?.is_empty() {
+            bail!("a merge is already in progress; resolve and commit, or use reset --hard first");
+        }
         let current = self
             .head_commit_id()?
             .ok_or_else(|| anyhow!("no current commit to merge into"))?;
         let target = self.resolve_commit(branch)?;
         //两份文本快照都一样，没有冲突
         if current == target {
-            self.clear_merge_conflicts()?;
+            self.clear_merge_state()?;
             println!("already up to date");
             return Ok(());
         }
@@ -120,14 +124,14 @@ impl Repo {
             let target_commit = self.read_commit(&target)?;
             self.restore_tree(&current_tree, &target_commit.tree)?;
             self.update_head_to_commit(&target)?;
-            self.clear_merge_conflicts()?;
+            self.clear_merge_state()?;
             crate::debug_log!("merge fast-forward target={}", target);
             println!("fast-forward merge to {}", short_id(&target));
             return Ok(());
         }//“分离”指的是 HEAD 不再通过分支名定位提交，而是直接定位某个提交
         // 目标提交是当前提交的祖先，说明当前分支已经包含了目标分支的所有内容。
         if self.is_ancestor(&target, &current)? {
-            self.clear_merge_conflicts()?;
+            self.clear_merge_state()?;
             println!("already up to date");
             return Ok(());
         }
@@ -149,10 +153,18 @@ impl Repo {
             conflicts.len()
         );
 
+        // 先原子保存父提交、结果快照和冲突路径，后续命令不依赖内存或分支名。
+        if !conflicts.is_empty() {
+            self.write_merge_state(&MergeState {
+                ours: current.clone(),
+                theirs: target.clone(),
+                tree: merged_tree.clone(),
+                conflicts: conflicts.clone(),
+            })?;
+        }
         self.restore_tree(&ours_commit.tree, &merged_tree)?;
         //有冲突
         if !conflicts.is_empty() {
-            self.write_merge_conflicts(&conflicts)?;
             println!("merge has conflicts; resolve then commit manually:");
             for p in conflicts {
                 println!("  {}", p);
@@ -174,7 +186,7 @@ impl Repo {
         let new_id = self.write_object_with_temp(&raw, crate::util::BlobTemperature::Hot)?;
         self.update_head_to_commit(&new_id)?;
         self.write_index(&Index::default())?;
-        self.clear_merge_conflicts()?;
+        self.clear_merge_state()?;
         crate::debug_log!("merge commit id={}", new_id);
         println!(
             "merged {} into current branch as {}",
@@ -236,7 +248,7 @@ impl Repo {
         Ok((out, conflicts))
     }
 
-    /// 生成供打印的冲突文本提示，返回字节数组
+    /// 生成写回工作区的冲突内容；文本只在双方不同的行区块添加标记。
     fn render_conflict_blob(
         &self,
         ours: Option<String>, 
@@ -258,10 +270,7 @@ impl Repo {
             std::str::from_utf8(&ours_bytes),
             std::str::from_utf8(&theirs_bytes),
         ) {
-            (Ok(o), Ok(t)) => {
-                let s = format!("<<<<<<< OURS\n{}\n=======\n{}\n>>>>>>> THEIRS\n", o, t);
-                Ok(s.into_bytes())
-            }
+            (Ok(o), Ok(t)) => Ok(render_text_conflict(o, t).into_bytes()),
             // 只要有一方不是 UTF-8 文本，就直接返回二进制冲突标记，避免乱码
             _ => Ok(b"[binary conflict: OURS vs THEIRS]\n".to_vec()),
         }
@@ -307,9 +316,13 @@ impl Repo {
         Ok(())
     }
 
-    // 从 descendant 开始沿父提交往前找，判断能否到达 ancestor。
+    // 从 descendant 开始沿父提交往前找，判断能否到达 ancestor（包含自身）。
     // ancestor 是要查找的提交 ID，参数名不代表已经确认了祖先关系。
     fn is_ancestor(&self, ancestor: &str, descendant: &str) -> Result<bool> {
+        if ancestor == descendant {
+            return Ok(true);
+        }
+
         // 缓存不存在就读取提交记录并构建，存在则复用；? 表示失败时返回错误。
         self.get_or_build_commit_graph()?;
         // 获取缓存的锁，cg_guard 是允许访问内部 Option<CommitGraph> 的结构体。
@@ -317,13 +330,10 @@ impl Repo {
         // as_ref() 把 Option<CommitGraph> 借用为 Option<&CommitGraph>，不取走数据。
         // 有提交图时，将它的引用命名为 cg；为 None 时跳过这个代码块。
         if let Some(cg) = cg_guard.as_ref() {
-            // 利用已缓存的代数快速判断：Some(false) 表示确定不是祖先，None 表示无法确定。
+            // Some(true/false) 是确定结果，None 才需要继续遍历。
             if let Some(result) = cg.fast_ancestor_check(ancestor, descendant) {
-                if !result {
-                    // 提前返回时 cg_guard 也会自动销毁并释放锁。
-                    return Ok(false);
-                }
-                // 如果返回 Some(true)，这里仍继续执行后面的遍历确认。
+                // 提前返回时 cg_guard 也会自动销毁并释放锁。
+                return Ok(result);
             }
         }
         // 提前销毁 cg_guard 并释放锁；后面的查找只需读取提交记录，无需继续占用缓存锁。
@@ -423,5 +433,475 @@ impl Repo {
 
     fn commit_graph(&self) -> std::sync::MutexGuard<'_, Option<CommitGraph>> {
         self.commit_graph.lock().unwrap()
+    }
+}
+
+/// 只比较双方文本，不根据共同祖先自动合并；所有差异区块仍需人工确认。
+fn render_text_conflict(ours: &str, theirs: &str) -> String {
+    // from_lines 保留行尾，插入、删除也不会导致后续相同行被按行号误判。
+    let diff = TextDiff::from_lines(ours, theirs);
+    let mut ops = diff.ops().iter().peekable();
+    let mut out = String::new();
+
+    while let Some(op) = ops.next() {
+        if op.tag() == DiffTag::Equal {
+            for line in &diff.old_slices()[op.old_range()] {
+                out.push_str(line);
+            }
+            continue;
+        }
+
+        // 连续的插入、删除、替换组成同一个区块，遇到相同行才结束。
+        let mut ours_range = op.old_range();
+        let mut theirs_range = op.new_range();
+        while let Some(next) = ops.peek() {
+            if next.tag() == DiffTag::Equal {
+                break;
+            }
+            ours_range.end = next.old_range().end;
+            theirs_range.end = next.new_range().end;
+            ops.next();
+        }
+
+        append_conflict_side(
+            &mut out,
+            "<<<<<<< OURS\n",
+            &diff.old_slices()[ours_range],
+        );
+        append_conflict_side(
+            &mut out,
+            "=======\n",
+            &diff.new_slices()[theirs_range],
+        );
+        out.push_str(">>>>>>> THEIRS\n");
+    }
+
+    out
+}
+
+fn append_conflict_side(out: &mut String, marker: &str, lines: &[&str]) {
+    out.push_str(marker);
+    for line in lines {
+        out.push_str(line);
+    }
+    // 无末尾换行的差异行需要补换行，保证下一条标记独占一行；空侧不补空行。
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_conflicts_preserve_common_lines_and_mark_difference_blocks() {
+        let cases = [
+            ("identical", "same\nlast", "same\nlast", "same\nlast"),
+            ("empty", "", "", ""),
+            (
+                "replacement",
+                "姓名：张三\n年龄：21\n城市：北京\n",
+                "姓名：张三\n年龄：22\n城市：北京\n",
+                "姓名：张三\n<<<<<<< OURS\n年龄：21\n=======\n年龄：22\n>>>>>>> THEIRS\n城市：北京\n",
+            ),
+            (
+                "separate blocks",
+                "a\nold1\nmiddle\nold2\nz\n",
+                "a\nnew1\nmiddle\nnew2\nz\n",
+                "a\n<<<<<<< OURS\nold1\n=======\nnew1\n>>>>>>> THEIRS\nmiddle\n<<<<<<< OURS\nold2\n=======\nnew2\n>>>>>>> THEIRS\nz\n",
+            ),
+            (
+                "insertion",
+                "a\nz\n",
+                "a\ninserted\nz\n",
+                "a\n<<<<<<< OURS\n=======\ninserted\n>>>>>>> THEIRS\nz\n",
+            ),
+            (
+                "deletion",
+                "a\ndeleted\nz\n",
+                "a\nz\n",
+                "a\n<<<<<<< OURS\ndeleted\n=======\n>>>>>>> THEIRS\nz\n",
+            ),
+            (
+                "adjacent differences",
+                "a\nold1\nold2\nz\n",
+                "a\nnew\nz\n",
+                "a\n<<<<<<< OURS\nold1\nold2\n=======\nnew\n>>>>>>> THEIRS\nz\n",
+            ),
+            (
+                "missing final newlines",
+                "same\nours",
+                "same\ntheirs",
+                "same\n<<<<<<< OURS\nours\n=======\ntheirs\n>>>>>>> THEIRS\n",
+            ),
+            (
+                "unchanged final line without newline",
+                "old\nlast",
+                "new\nlast",
+                "<<<<<<< OURS\nold\n=======\nnew\n>>>>>>> THEIRS\nlast",
+            ),
+            (
+                "CRLF",
+                "same\r\nold\r\nlast\r\n",
+                "same\r\nnew\r\nlast\r\n",
+                "same\r\n<<<<<<< OURS\nold\r\n=======\nnew\r\n>>>>>>> THEIRS\nlast\r\n",
+            ),
+            (
+                "empty ours",
+                "",
+                "text",
+                "<<<<<<< OURS\n=======\ntext\n>>>>>>> THEIRS\n",
+            ),
+            (
+                "empty theirs",
+                "text",
+                "",
+                "<<<<<<< OURS\ntext\n=======\n>>>>>>> THEIRS\n",
+            ),
+            (
+                "final newline differs",
+                "last\n",
+                "last",
+                "<<<<<<< OURS\nlast\n=======\nlast\n>>>>>>> THEIRS\n",
+            ),
+        ];
+
+        for (name, ours, theirs, expected) in cases {
+            assert_eq!(render_text_conflict(ours, theirs), expected, "{name}");
+        }
+    }
+
+    struct TestRepo(Repo);
+
+    impl TestRepo {
+        fn new() -> Self {
+            let unique = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let test_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("target")
+                .join("merge-tests");
+            fs::create_dir_all(&test_dir).unwrap();
+            let root = test_dir
+                .join(format!("myvcs-merge-test-{}-{unique}", std::process::id()));
+            fs::create_dir(&root).unwrap();
+            let fixture = Self(Repo {
+                meta: root.join(META_DIR),
+                root,
+                commit_graph: Arc::new(Mutex::new(None)),
+            });
+            fixture.0.atomic_write(
+                &fixture.0.meta.join("HEAD"),
+                b"ref: refs/heads/main\n",
+            ).unwrap();
+            fixture
+        }
+
+        fn reopen(&self) -> Repo {
+            Repo {
+                root: self.0.root.clone(),
+                meta: self.0.meta.clone(),
+                commit_graph: Arc::new(Mutex::new(None)),
+            }
+        }
+
+        fn commit_files(&self, message: &str, files: &[(&str, &[u8])]) -> Result<String> {
+            let mut paths = Vec::new();
+            for (path, contents) in files {
+                fs::write(self.0.root.join(path), contents)?;
+                paths.push(path.to_string());
+            }
+            self.0.add_paths(&paths)?;
+            self.0.commit(message)?;
+            self.0.head_commit_id()?.ok_or_else(|| anyhow!("missing test HEAD"))
+        }
+
+        fn diverge_with_conflict(&self) -> Result<(String, String)> {
+            self.commit_files("base", &[
+                ("file.txt", b"same\nbase\nlast"),
+                ("old.txt", b"delete on topic"),
+                ("shared.txt", b"base"),
+            ])?;
+            self.0.branch(Some("topic"), None)?;
+            let ours = self.commit_files("ours", &[
+                ("file.txt", b"same\nours\nlast"),
+                ("ours-only.txt", b"ours"),
+            ])?;
+            self.0.checkout("topic")?;
+            self.0.rm_paths(&["old.txt".to_string()])?;
+            let theirs = self.commit_files("theirs", &[
+                ("file.txt", b"same\ntheirs\nlast"),
+                ("theirs-only.txt", b"theirs"),
+                ("shared.txt", b"updated on topic"),
+            ])?;
+            self.0.checkout("main")?;
+            Ok((ours, theirs))
+        }
+    }
+
+    impl Drop for TestRepo {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0.root);
+        }
+    }
+
+    #[test]
+    fn tree_merge_keeps_file_conflicts_and_restores_local_markers() -> Result<()> {
+        let fixture = TestRepo::new();
+        let repo = &fixture.0;
+        let base_oid = repo.write_object(b"same\nbase\nlast")?;
+        let ours_oid = repo.write_object(b"same\nours\nlast")?;
+        let theirs_oid = repo.write_object(b"same\ntheirs\nlast")?;
+        let base = BTreeMap::from([("file.txt".to_string(), base_oid)]);
+        let ours = BTreeMap::from([("file.txt".to_string(), ours_oid)]);
+        let theirs = BTreeMap::from([("file.txt".to_string(), theirs_oid)]);
+
+        let (merged, conflicts) = repo.merge_trees_3way(&base, &ours, &theirs)?;
+        assert_eq!(conflicts, vec!["file.txt"]);
+        repo.restore_tree(&ours, &merged)?;
+        assert_eq!(
+            fs::read(repo.root.join("file.txt"))?,
+            b"same\n<<<<<<< OURS\nours\n=======\ntheirs\n>>>>>>> THEIRS\nlast"
+        );
+
+        // 单方修改及双方相同的修改仍直接采用原对象，不生成冲突。
+        for (left, right, expected) in [
+            (&base, &theirs, &theirs),
+            (&ours, &base, &ours),
+            (&ours, &ours, &ours),
+        ] {
+            let (merged, conflicts) = repo.merge_trees_3way(&base, left, right)?;
+            assert_eq!(&merged, expected);
+            assert!(conflicts.is_empty());
+        }
+
+        // 删除与修改仍是文件级冲突，缺失的一侧显示为空。
+        let (merged, conflicts) = repo.merge_trees_3way(&base, &BTreeMap::new(), &theirs)?;
+        assert_eq!(conflicts, vec!["file.txt"]);
+        assert_eq!(
+            repo.read_blob_resolved(&merged["file.txt"])?,
+            b"<<<<<<< OURS\n=======\nsame\ntheirs\nlast\n>>>>>>> THEIRS\n"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn non_utf8_conflicts_keep_binary_message() -> Result<()> {
+        let fixture = TestRepo::new();
+        let repo = &fixture.0;
+        let text = repo.write_object(b"text\n")?;
+        let binary = repo.write_object(&[0xff, 0xfe])?;
+        for (ours, theirs) in [(text.clone(), binary.clone()), (binary, text)] {
+            assert_eq!(
+                repo.render_conflict_blob(Some(ours), Some(theirs))?,
+                b"[binary conflict: OURS vs THEIRS]\n"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn resolved_merge_persists_both_parents_and_all_merged_files() -> Result<()> {
+        let fixture = TestRepo::new();
+        let (ours, theirs) = fixture.diverge_with_conflict()?;
+        fixture.0.merge_fast_forward_only("topic")?;
+        assert_eq!(fixture.0.head_commit_id()?, Some(ours.clone()));
+
+        // 模拟下一条命令重新打开仓库；目标分支名即使消失，第二父提交仍被记住。
+        let repo = fixture.reopen();
+        let state = repo.read_merge_state()?.expect("saved merge state");
+        assert_eq!(state.ours, ours);
+        assert_eq!(state.theirs, theirs);
+        assert_eq!(repo.read_merge_conflicts()?, vec!["file.txt"]);
+        repo.branch(None, Some("topic"))?;
+        fs::write(repo.root.join("file.txt"), b"same\nresolved\nlast")?;
+        repo.add_paths(&["file.txt".to_string()])?;
+        repo.gc()?;
+        repo.commit("resolve conflict")?;
+
+        let merge_id = repo.head_commit_id()?.unwrap();
+        let merged = repo.read_commit(&merge_id)?;
+        assert_eq!(merged.parents, vec![ours.clone(), theirs.clone()]);
+        assert_eq!(repo.read_blob_resolved(&merged.tree["file.txt"])?, b"same\nresolved\nlast");
+        assert_eq!(repo.read_blob_resolved(&merged.tree["ours-only.txt"])?, b"ours");
+        assert_eq!(repo.read_blob_resolved(&merged.tree["theirs-only.txt"])?, b"theirs");
+        assert_eq!(repo.read_blob_resolved(&merged.tree["shared.txt"])?, b"updated on topic");
+        assert!(!merged.tree.contains_key("old.txt"));
+        assert!(repo.read_merge_state()?.is_none());
+        assert!(repo.read_merge_conflicts()?.is_empty());
+        assert!(repo.read_index()?.entries.is_empty());
+        assert!(repo.is_ancestor(&ours, &merge_id)?);
+        assert!(repo.is_ancestor(&theirs, &merge_id)?);
+
+        // 再次合并同一目标应是已包含；下一次普通提交不能残留第二父提交。
+        fixture.reopen().merge_fast_forward_only(&theirs)?;
+        assert_eq!(repo.head_commit_id()?, Some(merge_id.clone()));
+        fixture.commit_files("next ordinary commit", &[("next.txt", b"next")])?;
+        let next = repo.read_commit(&repo.head_commit_id()?.unwrap())?;
+        assert_eq!(next.parents, vec![merge_id]);
+        repo.verify()?;
+        Ok(())
+    }
+
+    #[test]
+    fn unfinished_merge_rejects_nested_merge_and_unstaged_conflicts() -> Result<()> {
+        let fixture = TestRepo::new();
+        let (ours, theirs) = fixture.diverge_with_conflict()?;
+        let repo = &fixture.0;
+        repo.merge_fast_forward_only("topic")?;
+        let saved = fs::read(repo.merge_state_path())?;
+
+        assert!(repo.merge_fast_forward_only("main").unwrap_err().to_string().contains("already in progress"));
+        assert!(repo.commit("not resolved").unwrap_err().to_string().contains("unresolved merge conflict"));
+        fs::write(repo.root.join("unrelated.txt"), b"unrelated")?;
+        repo.add_paths(&["unrelated.txt".to_string()])?;
+        assert!(repo.commit("still not resolved").is_err());
+        assert_eq!(repo.head_commit_id()?, Some(ours));
+        assert_eq!(fs::read(repo.merge_state_path())?, saved);
+        assert_eq!(repo.read_merge_state()?.unwrap().theirs, theirs);
+        assert!(repo.read_index()?.entries.contains_key("unrelated.txt"));
+        Ok(())
+    }
+
+    #[test]
+    fn conflict_resolved_by_removal_still_has_both_parents() -> Result<()> {
+        let fixture = TestRepo::new();
+        let (ours, theirs) = fixture.diverge_with_conflict()?;
+        let repo = &fixture.0;
+        repo.merge_fast_forward_only("topic")?;
+        repo.rm_paths(&["file.txt".to_string()])?;
+        repo.commit("resolve by deleting")?;
+        let merged = repo.read_commit(&repo.head_commit_id()?.unwrap())?;
+        assert_eq!(merged.parents, vec![ours, theirs]);
+        assert!(!merged.tree.contains_key("file.txt"));
+        assert!(repo.read_merge_state()?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn checkout_and_reset_clear_pending_merge_before_ordinary_commit() -> Result<()> {
+        for action in ["reset", "checkout branch", "checkout commit"] {
+            let fixture = TestRepo::new();
+            let (ours, theirs) = fixture.diverge_with_conflict()?;
+            let repo = &fixture.0;
+            repo.merge_fast_forward_only("topic")?;
+            let expected_parent = match action {
+                "reset" => {
+                    repo.reset_hard(&ours)?;
+                    ours
+                }
+                "checkout branch" => {
+                    repo.checkout("topic")?;
+                    theirs
+                }
+                _ => {
+                    repo.checkout(&theirs)?;
+                    theirs
+                }
+            };
+            assert!(repo.read_merge_state()?.is_none(), "{action}");
+            assert!(repo.read_merge_conflicts()?.is_empty(), "{action}");
+            let next = fixture.commit_files("after abort", &[("next.txt", b"next")])?;
+            assert_eq!(repo.read_commit(&next)?.parents, vec![expected_parent], "{action}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn ordinary_fast_forward_and_automatic_merge_parents_are_unchanged() -> Result<()> {
+        let fixture = TestRepo::new();
+        let repo = &fixture.0;
+        let first = fixture.commit_files("initial", &[("base.txt", b"base")])?;
+        assert!(repo.read_commit(&first)?.parents.is_empty());
+        repo.branch(Some("topic"), None)?;
+        let ours = fixture.commit_files("ours", &[("ours.txt", b"ours")])?;
+        assert_eq!(repo.read_commit(&ours)?.parents, vec![first]);
+        repo.checkout("topic")?;
+        let theirs = fixture.commit_files("theirs", &[("theirs.txt", b"theirs")])?;
+        repo.checkout("main")?;
+        repo.merge_fast_forward_only("topic")?;
+        let merged = repo.head_commit_id()?.unwrap();
+        assert_eq!(repo.read_commit(&merged)?.parents, vec![ours, theirs]);
+        assert!(repo.read_merge_state()?.is_none());
+        repo.checkout("topic")?;
+        repo.merge_fast_forward_only("main")?;
+        assert_eq!(repo.head_commit_id()?, Some(merged));
+        assert!(repo.read_merge_state()?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn legacy_and_invalid_merge_states_do_not_silently_create_ordinary_commits() -> Result<()> {
+        let fixture = TestRepo::new();
+        let first = fixture.commit_files("initial", &[("file.txt", b"base")])?;
+        let repo = &fixture.0;
+        fs::write(repo.root.join("file.txt"), b"resolved")?;
+        repo.add_paths(&["file.txt".to_string()])?;
+        fs::write(repo.merge_conflicts_path(), b"file.txt\n")?;
+        assert!(repo.commit("legacy").unwrap_err().to_string().contains("legacy merge"));
+        assert_eq!(repo.read_merge_conflicts()?, vec!["file.txt"]);
+        fs::write(repo.merge_state_path(), b"invalid json")?;
+        assert!(repo.commit("invalid state").unwrap_err().to_string().contains("invalid merge state"));
+        assert_eq!(repo.head_commit_id()?, Some(first.clone()));
+        repo.reset_hard(&first)?;
+        assert!(!repo.merge_conflicts_path().exists());
+        assert!(!repo.merge_state_path().exists());
+        Ok(())
+    }
+
+    #[test]
+    fn ancestor_results_agree_with_cached_checks_and_history_traversal() -> Result<()> {
+        let fixture = TestRepo::new();
+        let repo = &fixture.0;
+        // 提交创建前的空图用于强制走历史遍历，模拟缓存缺少查询提交的情况。
+        let empty_graph = CommitGraph::build(repo)?;
+        assert_eq!(empty_graph.len(), 0);
+        let base = fixture.commit_files("base", &[("base.txt", b"base")])?;
+        repo.branch(Some("topic"), None)?;
+        let ours = fixture.commit_files("ours", &[("ours.txt", b"ours")])?;
+        let tip = fixture.commit_files("tip", &[("tip.txt", b"tip")])?;
+        repo.checkout("topic")?;
+        let theirs = fixture.commit_files("theirs", &[("theirs.txt", b"theirs")])?;
+        repo.checkout("main")?;
+
+        let cases = [
+            (&base, &base, true),
+            (&tip, &tip, true),
+            (&base, &tip, true),
+            (&ours, &tip, true),
+            (&tip, &base, false),
+            (&ours, &theirs, false),
+            (&theirs, &ours, false),
+            (&theirs, &tip, false),
+            (&tip, &theirs, false),
+        ];
+
+        // 自身判断无须构建提交图。
+        assert!(repo.commit_graph().is_none());
+        assert!(repo.is_ancestor(&base, &base)?);
+        assert!(repo.commit_graph().is_none());
+
+        for (mode, graph) in [
+            ("cold cache", None),
+            ("empty cache", Some(empty_graph)),
+            ("populated cache", Some(CommitGraph::build(repo)?)),
+        ] {
+            *repo.commit_graph() = graph;
+            for &(ancestor, descendant, expected) in &cases {
+                if let Some(graph) = repo.commit_graph().as_ref() {
+                    if let Some(result) = graph.fast_ancestor_check(ancestor, descendant) {
+                        assert_eq!(result, expected, "{mode}: fast check");
+                    }
+                }
+                assert_eq!(
+                    repo.is_ancestor(ancestor, descendant)?,
+                    expected,
+                    "{mode}: {ancestor} -> {descendant}"
+                );
+            }
+        }
+        Ok(())
     }
 }

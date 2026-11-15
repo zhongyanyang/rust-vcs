@@ -1,0 +1,110 @@
+**********************
+PowerShell transcript start
+Start time: 20261107115345
+Username: DESKTOP-TTVM3M5\CodexSandboxOffline
+RunAs User: DESKTOP-TTVM3M5\CodexSandboxOffline
+Configuration Name: 
+Machine: DESKTOP-TTVM3M5 (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Users\yang\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -NoProfile -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+& '.\output\presentation\demo.ps1' -IncludeThreeWay
+Process ID: 16364
+PSVersion: 7.6.9
+PSEdition: Core
+GitCommitId: 7.6.9
+OS: Microsoft Windows 10.0.19045
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+
+1. Save v1
+myvcs init
+
+myvcs status
+
+myvcs add notes.txt
+
+myvcs commit -m save v1
+
+myvcs branch baseline
+
+
+2. Inspect and save changes
+myvcs status
+
+myvcs diff notes.txt
+
+myvcs add notes.txt
+
+myvcs commit -m save v2
+
+
+3. Switch branches and fast-forward merge
+myvcs branch feature
+
+myvcs checkout feature
+
+myvcs add feature.txt
+
+myvcs commit -m add feature file
+
+myvcs checkout main
+
+feature.txt on main before merge: False
+myvcs merge feature
+
+feature.txt on main after merge: True
+
+4. Merge diverged histories with different file changes
+myvcs branch parallel
+
+myvcs checkout parallel
+
+myvcs add parallel.txt
+
+myvcs commit -m parallel change
+
+myvcs checkout main
+
+myvcs add main.txt
+
+myvcs commit -m main change
+
+myvcs merge parallel
+
+Both files exist after the three-way merge:
+
+Merge commit ID: 2e3946ceef44f41cb9d44f788107ce20fcf9d8f86d82f4e085577f4e12c8f319
+
+5. Remove a tracked file and inspect repository health
+myvcs rm feature.txt
+
+myvcs commit -m remove feature file
+
+myvcs verify
+
+myvcs gc
+
+myvcs verify
+
+myvcs log
+
+
+6. Restore v1
+myvcs reset baseline --hard
+
+myvcs status
+
+myvcs branch -d feature
+
+myvcs branch
+
+myvcs verify
+
+Demo repository: D:\OS_src\output\presentation\demo-runs\run-20261107-115345-091a7db6\repository
+**********************
+PowerShell transcript end
+End time: 20261107115346
+**********************

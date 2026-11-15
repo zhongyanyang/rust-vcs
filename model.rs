@@ -30,6 +30,15 @@ pub struct StatusCacheEntry {
     pub hash: String,  //上次计算出的文件内容哈希
 }
 
+/// 未完成合并的持久化上下文；手动提交时继续使用当次的两个父提交及文件快照。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MergeState {
+    pub ours: String,
+    pub theirs: String,
+    pub tree: BTreeMap<String, String>,
+    pub conflicts: Vec<String>,
+}
+
 // 持久化在对象库中的提交对象。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Commit {  //理解为一张包含多个字段的提交记录

@@ -1,0 +1,19 @@
+{
+  "entries": {
+    "demo1.txt": {
+      "mtime_secs": 1794714113,
+      "size": 25,
+      "hash": "e0737ee81c46876d7f492636953b9a2300a658f568971a36554a9d1dc106d850"
+    },
+    "demo2.txt": {
+      "mtime_secs": 1794671034,
+      "size": 23,
+      "hash": "a5d16d4d9281cec8fd3ba8d2ceb7671bae87c387ea904e1c20dee3819b862023"
+    },
+    "demo3.txt": {
+      "mtime_secs": 1794671437,
+      "size": 0,
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

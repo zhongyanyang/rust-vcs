@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="white"/>
+<text x="70" y="38" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" dominant-baseline="text-before-edge">VERSION CONTROL SYSTEM</text>
+<text x="1414.5" y="38" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">概念示意  /  02</text>
+<polyline points="70,72 1530,72" fill="none" stroke="black" stroke-width="1"/>
+<text x="70" y="99" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="42" font-weight="700" dominant-baseline="text-before-edge">一次提交，得到完整项目快照</text>
+<text x="70" y="163" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">只暂存 A、B 的改动：新提交更新 A、B，C 沿用上一版本的内容。</text>
+<polyline points="70,245 380,245 380,659 70,659 70,245" fill="none" stroke="black" stroke-width="2"/>
+<rect x="70" y="245" width="310" height="414" fill="white" stroke="none"/>
+<rect x="70" y="245" width="310" height="414" fill="none" stroke="black" stroke-width="2"/>
+<text x="169.0" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">上一版本</text>
+<text x="171.0" y="307" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">已提交的快照</text>
+<polyline points="70,342 380,342" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="450,245 760,245 760,659 450,659 450,245" fill="none" stroke="black" stroke-width="1"/>
+<rect x="450" y="245" width="310" height="414" fill="white" stroke="none"/>
+<rect x="450" y="245" width="310" height="414" fill="none" stroke="black" stroke-width="1"/>
+<text x="563.0" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">工作区</text>
+<text x="530.25" y="307" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">A、B、C 均已修改</text>
+<polyline points="450,342 760,342" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="830,245 1140,245 1140,659 830,659 830,245" fill="none" stroke="black" stroke-width="1"/>
+<rect x="830" y="245" width="310" height="414" fill="white" stroke="none"/>
+<rect x="830" y="245" width="310" height="414" fill="none" stroke="black" stroke-width="1"/>
+<text x="943.0" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">暂存区</text>
+<text x="934.25" y="307" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">只选入 A、B</text>
+<polyline points="830,342 1140,342" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="1210,245 1530,245 1530,659 1210,659 1210,245" fill="none" stroke="black" stroke-width="2"/>
+<rect x="1210" y="245" width="320" height="414" fill="white" stroke="none"/>
+<rect x="1210" y="245" width="320" height="414" fill="none" stroke="black" stroke-width="2"/>
+<text x="1328.0" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">新提交</text>
+<text x="1316.0" y="307" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">完整项目快照</text>
+<polyline points="1210,342 1530,342" fill="none" stroke="black" stroke-width="1"/>
+<text x="397.0" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" dominant-baseline="text-before-edge">编辑</text>
+<polyline points="389,316 441,316" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="432.8959760788259,319.9146898070011 441,316 432.8959760788259,312.0853101929989" fill="none" stroke="black" stroke-width="2"/>
+<text x="777.75" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" dominant-baseline="text-before-edge">add</text>
+<polyline points="769,316 821,316" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="812.8959760788259,319.9146898070011 821,316 812.8959760788259,312.0853101929989" fill="none" stroke="black" stroke-width="2"/>
+<text x="1144.5" y="266" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" dominant-baseline="text-before-edge">commit</text>
+<polyline points="1149,316 1201,316" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="1192.895976078826,319.9146898070011 1201,316 1192.895976078826,312.0853101929989" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="89,362 361,362 361,441 89,441 89,362" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="89" y="362" width="272" height="79" fill="white" stroke="none"/>
+<rect x="89" y="362" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="109" y="380" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">A0</text>
+<text x="286.0" y="392" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">原内容</text>
+<polyline points="469,362 741,362 741,441 469,441 469,362" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="469" y="362" width="272" height="79" fill="black" stroke="none"/>
+<rect x="469" y="362" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="489" y="380" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">A1</text>
+<text x="666.0" y="392" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">修改后</text>
+<polyline points="849,362 1121,362 1121,441 849,441 849,362" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="849" y="362" width="272" height="79" fill="black" stroke="none"/>
+<rect x="849" y="362" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="869" y="380" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">A1</text>
+<text x="1046.0" y="392" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">已暂存</text>
+<polyline points="1229,362 1511,362 1511,441 1229,441 1229,362" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="1229" y="362" width="282" height="79" fill="black" stroke="none"/>
+<rect x="1229" y="362" width="282" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="1249" y="380" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">A1</text>
+<text x="1379.0" y="392" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">使用暂存内容</text>
+<polyline points="89,458 361,458 361,537 89,537 89,458" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="89" y="458" width="272" height="79" fill="white" stroke="none"/>
+<rect x="89" y="458" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="109" y="476" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">B0</text>
+<text x="286.0" y="488" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">原内容</text>
+<polyline points="469,458 741,458 741,537 469,537 469,458" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="469" y="458" width="272" height="79" fill="black" stroke="none"/>
+<rect x="469" y="458" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="489" y="476" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">B1</text>
+<text x="666.0" y="488" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">修改后</text>
+<polyline points="849,458 1121,458 1121,537 849,537 849,458" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="849" y="458" width="272" height="79" fill="black" stroke="none"/>
+<rect x="849" y="458" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="869" y="476" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">B1</text>
+<text x="1046.0" y="488" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">已暂存</text>
+<polyline points="1229,458 1511,458 1511,537 1229,537 1229,458" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="1229" y="458" width="282" height="79" fill="black" stroke="none"/>
+<rect x="1229" y="458" width="282" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="1249" y="476" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">B1</text>
+<text x="1379.0" y="488" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">使用暂存内容</text>
+<polyline points="89,554 361,554 361,633 89,633 89,554" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="89" y="554" width="272" height="79" fill="white" stroke="none"/>
+<rect x="89" y="554" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="109" y="572" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">C0</text>
+<text x="286.0" y="584" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">原内容</text>
+<polyline points="469,554 741,554 741,633 469,633 469,554" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="469" y="554" width="272" height="79" fill="black" stroke="none"/>
+<rect x="469" y="554" width="272" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="489" y="572" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">C1</text>
+<text x="666.0" y="584" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">修改后</text>
+<polyline points="849,554 1121,554 1121,633 849,633 849,554" fill="none" stroke="black" stroke-width="1.4" stroke-dasharray="7 5"/>
+<rect x="849" y="554" width="272" height="79" fill="white" stroke="none"/>
+<rect x="849" y="554" width="272" height="79" fill="none" stroke="black" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="915.0" y="580" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">未选入本次更新</text>
+<polyline points="1229,554 1511,554 1511,633 1229,633 1229,554" fill="none" stroke="black" stroke-width="1.6"/>
+<rect x="1229" y="554" width="282" height="79" fill="white" stroke="none"/>
+<rect x="1229" y="554" width="282" height="79" fill="none" stroke="black" stroke-width="1.6"/>
+<text x="1249" y="572" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" dominant-baseline="text-before-edge">C0</text>
+<text x="1379.0" y="584" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">沿用上一版本</text>
+<polyline points="605,659 605,708" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="601.9552412612214,701.6968702835312 605,708 608.0447587387786,701.6968702835312" fill="none" stroke="black" stroke-width="1.5"/>
+<circle cx="605" cy="659" r="3" fill="black" stroke="black" stroke-width="1"/>
+<polyline points="70,708 760,708 760,788 70,788 70,708" fill="none" stroke="black" stroke-width="1"/>
+<rect x="70" y="708" width="690" height="80" fill="white" stroke="none"/>
+<rect x="70" y="708" width="690" height="80" fill="none" stroke="black" stroke-width="1"/>
+<text x="93" y="725" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">C1 仍保留在工作区</text>
+<text x="93" y="759" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">可以之后再 add，并在后续提交中保存。</text>
+<polyline points="830,708 1530,708 1530,788 830,788 830,708" fill="none" stroke="black" stroke-width="1"/>
+<rect x="830" y="708" width="700" height="80" fill="white" stroke="none"/>
+<rect x="830" y="708" width="700" height="80" fill="none" stroke="black" stroke-width="1"/>
+<text x="853" y="725" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">新快照包含 A1、B1、C0</text>
+<text x="853" y="759" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">未暂存 C 的修改，不会让 C 从新版本中消失。</text>
+<rect x="70" y="820" width="1460" height="55" fill="black" stroke="none"/>
+<text x="538.5" y="833" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">完整项目版本  =  上一版本  +  本次暂存的更新</text>
+<text x="70" y="675" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" dominant-baseline="text-before-edge">0 = 原内容    1 = 修改后内容</text>
+</svg>

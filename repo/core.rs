@@ -251,6 +251,25 @@ impl Repo {
         self.meta.join("merge-conflicts.txt")
     }
 
+    pub(super) fn merge_state_path(&self) -> PathBuf {
+        self.meta.join("merge-state.json")
+    }
+
+    pub(super) fn read_merge_state(&self) -> Result<Option<MergeState>> {
+        let path = self.merge_state_path();
+        let data = match fs::read(&path) {
+            Ok(data) => data,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e).context("failed to read merge state"),
+        };
+        let state = serde_json::from_slice(&data).context("invalid merge state format")?;
+        Ok(Some(state))
+    }
+
+    pub(super) fn write_merge_state(&self, state: &MergeState) -> Result<()> {
+        self.atomic_write_json(&self.merge_state_path(), state)
+    }
+
     pub(super) fn read_index(&self) -> Result<Index> {
         let p = self.index_path();
         if !p.exists() {
@@ -284,6 +303,10 @@ impl Repo {
     //例如，合并两个分支时，双方都修改了同一处内容，程序无法自动决定保留哪一份，就会产生冲突。
     //仓库可以用一个文件记录这些路径，每行一个
     pub(super) fn read_merge_conflicts(&self) -> Result<Vec<String>> {
+        if let Some(state) = self.read_merge_state()? {
+            return Ok(state.conflicts);
+        }
+        // 兼容旧仓库只有冲突路径清单、没有合并父提交的情况。
         let p = self.merge_conflicts_path();
         //记录文件不存在：返回空列表，表示没有记录中的冲突。
         if !p.exists() {
@@ -302,33 +325,20 @@ impl Repo {
         Ok(out)
     }
 
-    /// 将合并冲突的文件路径持久化为清单（每行一个），供后续 status 等命令读取。
-    /// 合并整合两个分支的修改；每个提交仍记录完整文件快照，文件路径重叠不代表冲突。
-    /// 本项目按文件对象 ID 做三方比较：以共同祖先为基准，只有一方修改则采用该方，
-    /// 双方内容相同也可直接采用；双方都修改且结果不同（含修改与删除）才标记冲突。
-    /// 此处只保存路径，不检测或解决冲突，也不保存冲突内容；空列表表示删除清单。
-    pub(super) fn write_merge_conflicts(&self, conflicts: &[String]) -> Result<()> {
-        let p = self.merge_conflicts_path();
-        if conflicts.is_empty() {
-            if p.exists() {
-                fs::remove_file(&p).with_context(|| {
-                    format!("failed to remove merge conflict file {}", p.display())
-                })?;
+    /// 成功提交或放弃合并时，同时清理新合并状态和旧版冲突路径清单。
+    pub(super) fn clear_merge_state(&self) -> Result<()> {
+        for path in [self.merge_conflicts_path(), self.merge_state_path()] {
+            match fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => {
+                    return Err(e).with_context(|| {
+                        format!("failed to remove merge state {}", path.display())
+                    });
+                }
             }
-            return Ok(());
         }
-
-        let mut body = String::new();
-        for c in conflicts {
-            body.push_str(c);
-            body.push('\n');
-        }
-        self.atomic_write(&p, body.as_bytes())
-            .with_context(|| format!("failed to write merge conflict file {}", p.display()))
-    }
-
-    pub(super) fn clear_merge_conflicts(&self) -> Result<()> {
-        self.write_merge_conflicts(&[])
+        Ok(())
     }
     // 'refs/heads/'是分支池，'refs/heads/分支名' 记录某个分支最新的提交
     // 'HEAD' 表示当前所在的分支

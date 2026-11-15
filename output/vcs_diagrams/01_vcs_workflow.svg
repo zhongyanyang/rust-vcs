@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="white"/>
+<text x="70" y="38" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" dominant-baseline="text-before-edge">VERSION CONTROL SYSTEM</text>
+<text x="1414.5" y="38" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">概念示意  /  01</text>
+<polyline points="70,72 1530,72" fill="none" stroke="black" stroke-width="1"/>
+<text x="70" y="99" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="42" font-weight="700" dominant-baseline="text-before-edge">从文件修改到版本历史</text>
+<text x="70" y="163" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">选择要保存的内容，再生成一个完整的项目版本。</text>
+<polyline points="70,235 490,235 490,568 70,568 70,235" fill="none" stroke="black" stroke-width="2"/>
+<rect x="70" y="235" width="420" height="333" fill="white" stroke="none"/>
+<rect x="70" y="235" width="420" height="333" fill="none" stroke="black" stroke-width="2"/>
+<text x="95" y="257" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" dominant-baseline="text-before-edge">工作区</text>
+<text x="350.5" y="267" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" dominant-baseline="text-before-edge">WORKING TREE</text>
+<polyline points="70,307 490,307" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="590,235 1010,235 1010,568 590,568 590,235" fill="none" stroke="black" stroke-width="2"/>
+<rect x="590" y="235" width="420" height="333" fill="white" stroke="none"/>
+<rect x="590" y="235" width="420" height="333" fill="none" stroke="black" stroke-width="2"/>
+<text x="615" y="257" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" dominant-baseline="text-before-edge">暂存区</text>
+<text x="875.015625" y="267" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" dominant-baseline="text-before-edge">STAGING AREA</text>
+<polyline points="590,307 1010,307" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="1110,235 1530,235 1530,568 1110,568 1110,235" fill="none" stroke="black" stroke-width="2"/>
+<rect x="1110" y="235" width="420" height="333" fill="white" stroke="none"/>
+<rect x="1110" y="235" width="420" height="333" fill="none" stroke="black" stroke-width="2"/>
+<text x="1135" y="257" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="700" dominant-baseline="text-before-edge">版本仓库</text>
+<text x="1413.015625" y="267" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" dominant-baseline="text-before-edge">REPOSITORY</text>
+<polyline points="1110,307 1530,307" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="95,333 465,333 465,403 95,403 95,333" fill="none" stroke="black" stroke-width="1"/>
+<rect x="95" y="333" width="370" height="70" fill="white" stroke="none"/>
+<rect x="95" y="333" width="370" height="70" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="112,347 136,347 146,357 146,389 112,389 112,347" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="136,347 136,357 146,357" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="119,369 138,369" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="119,377 136,377" fill="none" stroke="black" stroke-width="1.2"/>
+<text x="162" y="343" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" dominant-baseline="text-before-edge">新文件</text>
+<text x="162" y="374" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">尚未跟踪</text>
+<polyline points="95,422 465,422 465,492 95,492 95,422" fill="none" stroke="black" stroke-width="1"/>
+<rect x="95" y="422" width="370" height="70" fill="white" stroke="none"/>
+<rect x="95" y="422" width="370" height="70" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="112,436 136,436 146,446 146,478 112,478 112,436" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="136,436 136,446 146,446" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="119,458 138,458" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="119,466 136,466" fill="none" stroke="black" stroke-width="1.2"/>
+<text x="162" y="432" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" dominant-baseline="text-before-edge">已有文件</text>
+<text x="162" y="463" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">已在工作区修改</text>
+<text x="95" y="526" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">平时在这里打开、编辑文件</text>
+<polyline points="615,333 985,333 985,403 615,403 615,333" fill="none" stroke="black" stroke-width="1"/>
+<rect x="615" y="333" width="370" height="70" fill="white" stroke="none"/>
+<rect x="615" y="333" width="370" height="70" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="632,347 656,347 666,357 666,389 632,389 632,347" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="656,347 656,357 666,357" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="639,369 658,369" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="639,377 656,377" fill="none" stroke="black" stroke-width="1.2"/>
+<text x="682" y="356" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">新文件 · 当前内容</text>
+<polyline points="615,422 985,422 985,492 615,492 615,422" fill="none" stroke="black" stroke-width="1"/>
+<rect x="615" y="422" width="370" height="70" fill="white" stroke="none"/>
+<rect x="615" y="422" width="370" height="70" fill="none" stroke="black" stroke-width="1"/>
+<polyline points="632,436 656,436 666,446 666,478 632,478 632,436" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="656,436 656,446 666,446" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="639,458 658,458" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="639,466 656,466" fill="none" stroke="black" stroke-width="1.2"/>
+<text x="682" y="445" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">已有文件 · 暂存时内容</text>
+<text x="615" y="526" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">选定下一次提交要更新的内容</text>
+<text x="517.0" y="355" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" dominant-baseline="text-before-edge">add</text>
+<polyline points="508,402 572,402" fill="none" stroke="black" stroke-width="2.3"/>
+<polyline points="563.8959760788259,405.9146898070011 572,402 563.8959760788259,398.0853101929989" fill="none" stroke="black" stroke-width="2.3"/>
+<text x="1019.75" y="355" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">commit</text>
+<polyline points="1028,402 1092,402" fill="none" stroke="black" stroke-width="2.3"/>
+<polyline points="1083.895976078826,405.9146898070011 1092,402 1083.895976078826,398.0853101929989" fill="none" stroke="black" stroke-width="2.3"/>
+<polyline points="1150,342 1490,342 1490,481 1150,481 1150,342" fill="none" stroke="black" stroke-width="1.5"/>
+<rect x="1150" y="342" width="340" height="139" fill="white" stroke="none"/>
+<rect x="1150" y="342" width="340" height="139" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="1143,335 1483,335 1483,474 1143,474 1143,335" fill="none" stroke="black" stroke-width="1.5"/>
+<rect x="1143" y="335" width="340" height="139" fill="white" stroke="none"/>
+<rect x="1143" y="335" width="340" height="139" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="1136,328 1476,328 1476,467 1136,467 1136,328" fill="none" stroke="black" stroke-width="1.5"/>
+<rect x="1136" y="328" width="340" height="139" fill="white" stroke="none"/>
+<rect x="1136" y="328" width="340" height="139" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="1228.0" y="350" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" dominant-baseline="text-before-edge">完整项目快照</text>
+<polyline points="1205,403 1229,403 1239,413 1239,445 1205,445 1205,403" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="1229,403 1229,413 1239,413" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1212,425 1231,425" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1212,433 1229,433" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1289,403 1313,403 1323,413 1323,445 1289,445 1289,403" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="1313,403 1313,413 1323,413" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1296,425 1315,425" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1296,433 1313,433" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1373,403 1397,403 1407,413 1407,445 1373,445 1373,403" fill="none" stroke="black" stroke-width="1.5"/>
+<polyline points="1397,403 1397,413 1407,413" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1380,425 1399,425" fill="none" stroke="black" stroke-width="1.2"/>
+<polyline points="1380,433 1397,433" fill="none" stroke="black" stroke-width="1.2"/>
+<text x="1136" y="492" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" dominant-baseline="text-before-edge">提交信息</text>
+<text x="1136" y="527" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">父提交 · 修改说明 · 作者 · 时间</text>
+<polyline points="70,603 790,603 790,676 70,676 70,603" fill="none" stroke="black" stroke-width="1"/>
+<rect x="70" y="603" width="720" height="73" fill="white" stroke="none"/>
+<rect x="70" y="603" width="720" height="73" fill="none" stroke="black" stroke-width="1"/>
+<text x="92" y="625" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">首次 add</text>
+<text x="217" y="626" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">开始跟踪新文件，并暂存当前内容</text>
+<polyline points="810,603 1530,603 1530,676 810,676 810,603" fill="none" stroke="black" stroke-width="1"/>
+<rect x="810" y="603" width="720" height="73" fill="white" stroke="none"/>
+<rect x="810" y="603" width="720" height="73" fill="none" stroke="black" stroke-width="1"/>
+<text x="832" y="625" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">再次 add</text>
+<text x="957" y="626" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">将后续修改更新到暂存区</text>
+<polyline points="70,716 1530,716 1530,844 70,844 70,716" fill="none" stroke="black" stroke-width="1"/>
+<rect x="70" y="716" width="1460" height="128" fill="white" stroke="none"/>
+<rect x="70" y="716" width="1460" height="128" fill="none" stroke="black" stroke-width="1"/>
+<text x="95" y="738" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">版本仓库中的历史</text>
+<text x="95" y="777" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">提交相连，形成修改路径</text>
+<polyline points="435,750 937,750" fill="none" stroke="black" stroke-width="1.7"/>
+<polyline points="928.8959760788259,753.9146898070011 937,750 928.8959760788259,746.0853101929989" fill="none" stroke="black" stroke-width="1.7"/>
+<polyline points="625,750 700,807 937,807" fill="none" stroke="black" stroke-width="1.7"/>
+<polyline points="928.8959760788259,810.9146898070011 937,807 928.8959760788259,803.0853101929989" fill="none" stroke="black" stroke-width="1.7"/>
+<circle cx="445" cy="750" r="10" fill="black" stroke="black" stroke-width="2"/>
+<text x="435.5" y="769" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">v0</text>
+<circle cx="625" cy="750" r="10" fill="black" stroke="black" stroke-width="2"/>
+<text x="615.5" y="769" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">v1</text>
+<circle cx="835" cy="750" r="10" fill="black" stroke="black" stroke-width="2"/>
+<text x="825.5" y="769" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" dominant-baseline="text-before-edge">v2</text>
+<circle cx="835" cy="807" r="10" fill="white" stroke="black" stroke-width="2"/>
+<text x="850" y="817" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="400" dominant-baseline="text-before-edge">另一分支</text>
+<text x="970" y="739" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">主分支</text>
+<polyline points="1082,737 1082,824" fill="none" stroke="black" stroke-width="1"/>
+<text x="1110" y="741" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">回看与恢复</text>
+<text x="1110" y="783" fill="black" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">通过分支开展不同的修改路径</text>
+</svg>

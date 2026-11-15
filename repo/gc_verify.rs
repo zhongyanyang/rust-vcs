@@ -32,6 +32,13 @@ impl Repo {
         {
             self.mark_from_commit(&detached, &mut reachable)?;
         }
+        // 未完成合并也是保留入口，目标分支即使被删除也不能回收其历史和结果快照。
+        if let Some(state) = self.read_merge_state()? {
+            self.mark_from_commit(&state.ours, &mut reachable)?;
+            self.mark_from_commit(&state.theirs, &mut reachable)?;
+            reachable.extend(state.tree.values().cloned());
+            reachable.extend(self.read_index()?.entries.values().cloned());
+        }
         //should_run_deep_delta_gc() 判断系统状态是否能执行差量优化；允许就优化名单中的文件内容，否则打印跳过信息
         let optimized = if crate::util::should_run_deep_delta_gc() {
             self.optimize_reachable_blobs_with_delta(&reachable)?

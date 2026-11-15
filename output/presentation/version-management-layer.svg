@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="710" viewBox="0 0 1600 710">
+<title>MyVCS 版本管理层文件架构</title>
+<desc>repo/mod.rs 定义 Repo，组织工作区、提交历史、分支合并和仓库维护。分支合并使用提交代数缓存。model.rs 与 core.rs 提供共享支持。实线表示组织关系，虚线表示辅助依赖。</desc>
+<rect width="1600" height="710" fill="white"/>
+<polyline points="800,138 800,184" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="220,184 1380,184" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="220,184 220,228" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="607,184 607,228" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="993,184 993,228" fill="none" stroke="black" stroke-width="2"/>
+<polyline points="1380,184 1380,228" fill="none" stroke="black" stroke-width="2"/>
+<rect x="530" y="32" width="540" height="106" fill="white" stroke="black" stroke-width="2"/>
+<text x="800" y="67" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="32" font-weight="400" fill="black">repo/mod.rs</text>
+<text x="800" y="109" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="27" font-weight="400" fill="black">Repo · 统一组织仓库操作</text>
+<rect x="55" y="228" width="330" height="130" fill="white" stroke="black" stroke-width="2"/>
+<text x="220" y="259" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="28" font-weight="400" fill="black">workspace.rs</text>
+<text x="220" y="300" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="400" fill="black">工作区与暂存管理</text>
+<text x="220" y="336" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="21" font-weight="400" fill="black">add / rm / status / diff</text>
+<rect x="442" y="228" width="330" height="130" fill="white" stroke="black" stroke-width="2"/>
+<text x="607" y="259" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="28" font-weight="400" fill="black">history.rs</text>
+<text x="607" y="300" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="400" fill="black">提交与版本恢复</text>
+<text x="607" y="336" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="21" font-weight="400" fill="black">commit / log / reset</text>
+<rect x="828" y="228" width="330" height="130" fill="white" stroke="black" stroke-width="2"/>
+<text x="993" y="259" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="28" font-weight="400" fill="black">branch_merge.rs</text>
+<text x="993" y="300" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="400" fill="black">分支与合并</text>
+<text x="993" y="336" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="21" font-weight="400" fill="black">branch / checkout / merge</text>
+<rect x="1215" y="228" width="330" height="130" fill="white" stroke="black" stroke-width="2"/>
+<text x="1380" y="259" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="28" font-weight="400" fill="black">gc_verify.rs</text>
+<text x="1380" y="300" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="400" fill="black">仓库维护</text>
+<text x="1380" y="336" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="21" font-weight="400" fill="black">gc / verify</text>
+<polyline points="993,358 993,403" fill="none" stroke="black" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="987,394 993,403 999,394" fill="none" stroke="black" stroke-width="2"/>
+<rect x="828" y="403" width="330" height="85" fill="white" stroke="black" stroke-width="2"/>
+<text x="993" y="430" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="27" font-weight="400" fill="black">commit_graph.rs</text>
+<text x="993" y="465" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="24" font-weight="400" fill="black">提交代数缓存</text>
+<polyline points="55,528 1545,528" fill="none" stroke="black" stroke-width="1"/>
+<text x="800" y="553" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="23" font-weight="400" fill="black">共享支持</text>
+<rect x="55" y="585" width="718" height="92" fill="white" stroke="black" stroke-width="1"/>
+<text x="414" y="611" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="27" font-weight="400" fill="black">model.rs</text>
+<text x="414" y="650" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="24" font-weight="400" fill="black">Index / Commit 等数据结构</text>
+<rect x="827" y="585" width="718" height="92" fill="white" stroke="black" stroke-width="1"/>
+<text x="1186" y="611" text-anchor="middle" dominant-baseline="central" font-family="Consolas, monospace" font-size="27" font-weight="400" fill="black">repo/core.rs</text>
+<text x="1186" y="650" text-anchor="middle" dominant-baseline="central" font-family="'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="24" font-weight="400" fill="black">对象读写、引用更新、仓库锁</text>
+</svg>
